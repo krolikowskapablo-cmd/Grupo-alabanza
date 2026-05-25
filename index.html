@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0d1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Alabanza">
+<title>Grupo de Alabanza</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --midnight: #0a0e1a;
+  --navy: #111827;
+  --navy-light: #1a2540;
+  --lavender: #b8a9d9;
+  --lavender-light: #d4cae8;
+  --lavender-dim: #6b5fa0;
+  --gold: #c9a84c;
+  --gold-light: #e8c97a;
+  --gold-dim: #7a5f2a;
+  --white: #f0eefc;
+  --white-dim: #a8a4b8;
+  --danger: #c0526a;
+  --success: #5a9e7a;
+  --card: rgba(255,255,255,0.04);
+  --card-hover: rgba(255,255,255,0.07);
+  --border: rgba(184,169,217,0.15);
+  --border-gold: rgba(201,168,76,0.3);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: var(--midnight);
+  color: var(--white);
+  font-family: 'Jost', sans-serif;
+  font-weight: 300;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 0%, rgba(107,95,160,0.18) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 80% at 80% 100%, rgba(201,168,76,0.08) 0%, transparent 60%);
+  pointer-events:none; z-index:0;
+}
+#app { position:relative; z-index:1; }
+
+/* LOADING */
+#loading-screen {
+  position:fixed; inset:0;
+  background:var(--midnight);
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  z-index:9999;
+}
+.loading-title {
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.8rem; font-style:italic;
+  color:var(--lavender-light); margin-bottom:1.5rem;
+}
+.loading-dot {
+  width:8px; height:8px; border-radius:50%;
+  background:var(--gold); display:inline-block;
+  animation:pulse 1.2s ease-in-out infinite;
+}
+.loading-dot:nth-child(2){animation-delay:.2s;margin:0 6px;}
+.loading-dot:nth-child(3){animation-delay:.4s;}
+@keyframes pulse{0%,80%,100%{opacity:.2;transform:scale(.8)}40%{opacity:1;transform:scale(1.2)}}
+
+/* HEADER */
+header {
+  padding:2rem 1.5rem 1rem;
+  text-align:center;
+  border-bottom:1px solid var(--border);
+  position:relative;
+}
+.header-ornament {
+  font-family:'Cormorant Garamond',serif;
+  font-size:.65rem; letter-spacing:.4em;
+  color:var(--gold); text-transform:uppercase;
+  margin-bottom:.5rem; opacity:.8;
+}
+header h1 {
+  font-family:'Cormorant Garamond',serif;
+  font-size:2.2rem; font-weight:300; font-style:italic;
+  color:var(--white); line-height:1.1;
+}
+header h1 span { color:var(--lavender); }
+.header-line {
+  width:60px; height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  margin:.8rem auto 0;
+}
+.profile-badge {
+  position:absolute; top:1.5rem; right:1.5rem;
+  background:var(--card); border:1px solid var(--border-gold);
+  border-radius:2rem; padding:.3rem .8rem;
+  font-size:.7rem; color:var(--gold);
+  letter-spacing:.05em; cursor:pointer; transition:all .2s;
+}
+.profile-badge:hover{background:var(--card-hover);}
+.sync-dot {
+  position:absolute; top:1.8rem; left:1.5rem;
+  width:8px; height:8px; border-radius:50%;
+  background:var(--success); box-shadow:0 0 6px rgba(90,158,122,.6);
+}
+.sync-dot.offline{background:var(--danger);box-shadow:0 0 6px rgba(192,82,106,.6);}
+
+/* NAV */
+nav {
+  display:flex; border-bottom:1px solid var(--border);
+  background:rgba(10,14,26,.8);
+  position:sticky; top:0; z-index:100;
+  backdrop-filter:blur(12px);
+}
+nav button {
+  flex:1; padding:1rem .5rem;
+  background:none; border:none;
+  color:var(--white-dim);
+  font-family:'Jost',sans-serif;
+  font-size:.7rem; font-weight:400;
+  letter-spacing:.12em; text-transform:uppercase;
+  cursor:pointer; transition:all .2s;
+  border-bottom:2px solid transparent;
+}
+nav button.active{color:var(--lavender-light);border-bottom-color:var(--lavender);}
+nav button:hover:not(.active){color:var(--white);background:var(--card);}
+
+/* SECTIONS */
+.section{display:none;padding:1.5rem;animation:fadeIn .3s ease;}
+.section.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.section-title {
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.5rem; font-weight:300; font-style:italic;
+  color:var(--lavender-light); margin-bottom:1.5rem;
+  display:flex; align-items:center; gap:.8rem;
+}
+.section-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent);}
+
+/* CARDS */
+.card {
+  background:var(--card); border:1px solid var(--border);
+  border-radius:12px; padding:1rem 1.2rem;
+  margin-bottom:.75rem; transition:all .2s;
+}
+.card:hover{background:var(--card-hover);border-color:rgba(184,169,217,.25);}
+.member-card{display:flex;align-items:center;gap:1rem;}
+.member-avatar {
+  width:42px; height:42px; border-radius:50%;
+  background:linear-gradient(135deg,var(--lavender-dim),var(--gold-dim));
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.1rem; font-style:italic; color:var(--white); flex-shrink:0;
+}
+.member-info{flex:1;}
+.member-name{font-size:.95rem;font-weight:400;color:var(--white);}
+.member-role{font-size:.72rem;color:var(--lavender);letter-spacing:.06em;margin-top:.1rem;}
+.member-actions{display:flex;gap:.4rem;}
+
+/* BUTTONS */
+.btn {
+  border:none; border-radius:8px; padding:.5rem 1rem;
+  font-family:'Jost',sans-serif; font-size:.75rem;
+  font-weight:400; letter-spacing:.08em;
+  cursor:pointer; transition:all .2s;
+  display:inline-flex; align-items:center; gap:.4rem;
+}
+.btn-primary{background:linear-gradient(135deg,var(--lavender-dim),#4a3d80);color:var(--white);}
+.btn-primary:hover{filter:brightness(1.15);transform:translateY(-1px);}
+.btn-gold{background:linear-gradient(135deg,var(--gold-dim),var(--gold));color:var(--midnight);font-weight:500;}
+.btn-gold:hover{filter:brightness(1.1);transform:translateY(-1px);}
+.btn-ghost{background:var(--card);border:1px solid var(--border);color:var(--white-dim);}
+.btn-ghost:hover{background:var(--card-hover);color:var(--white);}
+.btn-danger{background:rgba(192,82,106,.15);border:1px solid rgba(192,82,106,.3);color:var(--danger);}
+.btn-danger:hover{background:rgba(192,82,106,.25);}
+.btn-sm{padding:.3rem .6rem;font-size:.68rem;border-radius:6px;}
+.add-btn {
+  width:100%; padding:.8rem; margin-top:.5rem;
+  background:var(--card); border:1px dashed var(--border-gold);
+  border-radius:12px; color:var(--gold);
+  font-family:'Jost',sans-serif; font-size:.8rem;
+  letter-spacing:.1em; cursor:pointer; transition:all .2s;
+  text-transform:uppercase;
+}
+.add-btn:hover{background:rgba(201,168,76,.06);border-color:var(--gold);}
+
+/* CALENDAR */
+.month-filter{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:.4rem;margin-bottom:1rem;scrollbar-width:none;}
+.month-filter::-webkit-scrollbar{display:none;}
+.month-pill {
+  padding:.35rem .8rem; border-radius:20px;
+  font-size:.68rem; letter-spacing:.06em;
+  text-transform:uppercase; white-space:nowrap;
+  cursor:pointer; transition:all .2s;
+  background:var(--card); border:1px solid var(--border); color:var(--white-dim);
+}
+.month-pill.active{background:rgba(184,169,217,.15);border-color:var(--lavender);color:var(--lavender-light);}
+.event-card{display:flex;align-items:flex-start;gap:.8rem;}
+.event-date{text-align:center;min-width:40px;flex-shrink:0;}
+.event-day-num{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:300;color:var(--lavender-light);line-height:1;}
+.event-day-name{font-size:.6rem;color:var(--white-dim);letter-spacing:.1em;text-transform:uppercase;margin-top:.1rem;}
+.event-divider{width:1px;background:var(--border);align-self:stretch;min-height:40px;flex-shrink:0;}
+.event-info{flex:1;}
+.event-type-tag{display:inline-block;font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;padding:.15rem .5rem;border-radius:20px;margin-bottom:.3rem;}
+.tag-domingo{background:rgba(184,169,217,.15);color:var(--lavender);border:1px solid rgba(184,169,217,.2);}
+.tag-semana{background:rgba(201,168,76,.1);color:var(--gold);border:1px solid rgba(201,168,76,.2);}
+.tag-especial{background:rgba(192,82,106,.12);color:#e07a8f;border:1px solid rgba(192,82,106,.25);}
+.event-person{font-size:.9rem;font-weight:400;color:var(--white);}
+.event-meta{font-size:.72rem;color:var(--white-dim);margin-top:.2rem;}
+
+/* SONGS */
+.song-btn {
+  width:100%; display:flex; align-items:center; gap:1rem;
+  padding:.9rem 1.2rem; background:var(--card);
+  border:1px solid var(--border); border-radius:12px;
+  margin-bottom:.6rem; cursor:pointer; transition:all .2s; text-align:left;
+}
+.song-btn:hover{background:var(--card-hover);border-color:rgba(184,169,217,.3);transform:translateX(3px);}
+.song-icon {
+  width:36px; height:36px; border-radius:8px;
+  background:linear-gradient(135deg,rgba(107,95,160,.4),rgba(201,168,76,.2));
+  display:flex; align-items:center; justify-content:center;
+  font-size:1rem; flex-shrink:0;
+}
+.song-name{font-size:.9rem;font-weight:400;color:var(--white);}
+.song-artist{font-size:.72rem;color:var(--white-dim);margin-top:.15rem;}
+
+/* MODAL */
+.modal-overlay {
+  position:fixed; inset:0;
+  background:rgba(0,0,0,.7); backdrop-filter:blur(6px);
+  z-index:1000; display:flex;
+  align-items:center; justify-content:center;
+  padding:1rem; animation:fadeIn .2s ease;
+}
+.modal {
+  background:var(--navy); border:1px solid var(--border);
+  border-radius:16px; padding:1.5rem;
+  width:100%; max-width:400px;
+  max-height:85vh; overflow-y:auto;
+}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-style:italic;color:var(--lavender-light);margin-bottom:1.2rem;}
+.form-group{margin-bottom:1rem;}
+.form-label{display:block;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--white-dim);margin-bottom:.4rem;}
+.form-input,.form-select {
+  width:100%; background:rgba(255,255,255,.05);
+  border:1px solid var(--border); border-radius:8px;
+  padding:.7rem .9rem; color:var(--white);
+  font-family:'Jost',sans-serif; font-size:.85rem;
+  font-weight:300; outline:none; transition:border-color .2s;
+}
+.form-input:focus,.form-select:focus{border-color:var(--lavender-dim);}
+.form-select option{background:var(--navy);}
+.modal-actions{display:flex;gap:.6rem;margin-top:1.2rem;justify-content:flex-end;}
+
+/* PIN */
+.pin-overlay {
+  position:fixed; inset:0;
+  background:rgba(0,0,0,.85); backdrop-filter:blur(10px);
+  z-index:2000; display:flex;
+  align-items:center; justify-content:center; padding:1.5rem;
+}
+.pin-box {
+  background:var(--navy); border:1px solid var(--border-gold);
+  border-radius:20px; padding:2rem 1.5rem;
+  text-align:center; max-width:320px; width:100%;
+}
+.pin-icon{font-size:2rem;margin-bottom:.8rem;}
+.pin-title{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-style:italic;color:var(--lavender-light);margin-bottom:.4rem;}
+.pin-sub{font-size:.78rem;color:var(--white-dim);margin-bottom:1.2rem;}
+.pin-input {
+  width:100%; background:rgba(255,255,255,.05);
+  border:1px solid var(--border); border-radius:10px;
+  padding:.8rem; color:var(--white);
+  font-size:1.2rem; text-align:center; letter-spacing:.3em;
+  font-family:'Cormorant Garamond',serif;
+  outline:none; margin-bottom:.8rem; transition:border-color .2s;
+}
+.pin-input:focus{border-color:var(--lavender-dim);}
+.pin-error{font-size:.75rem;color:var(--danger);margin-bottom:.6rem;min-height:1.2em;}
+
+/* PROFILE */
+.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.8rem;}
+.profile-option {
+  padding:.8rem; background:var(--card); border:1px solid var(--border);
+  border-radius:10px; text-align:center; cursor:pointer;
+  transition:all .2s; font-size:.82rem; color:var(--white);
+}
+.profile-option:hover,.profile-option.selected{background:rgba(184,169,217,.12);border-color:var(--lavender);color:var(--lavender-light);}
+
+/* NOTIF BANNER */
+.notif-banner {
+  position:fixed; top:1rem; left:50%; transform:translateX(-50%);
+  background:var(--navy-light); border:1px solid var(--border-gold);
+  border-radius:12px; padding:.8rem 1.2rem;
+  font-size:.82rem; color:var(--gold-light); z-index:3000;
+  animation:slideDown .3s ease; max-width:320px; text-align:center;
+  box-shadow:0 8px 32px rgba(0,0,0,.4);
+}
+@keyframes slideDown{from{opacity:0;transform:translateX(-50%) translateY(-10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+/* EMPTY */
+.empty-state{text-align:center;padding:2.5rem 1rem;color:var(--white-dim);}
+.empty-icon{font-size:2rem;margin-bottom:.5rem;opacity:.5;}
+.empty-text{font-size:.82rem;}
+
+/* INSTALL */
+.install-banner {
+  background:linear-gradient(135deg,rgba(107,95,160,.2),rgba(201,168,76,.1));
+  border:1px solid var(--border-gold); border-radius:12px;
+  padding:.8rem 1rem; margin:1rem 1rem 0;
+  display:flex; align-items:center; gap:.8rem;
+  font-size:.78rem; color:var(--gold-light);
+}
+
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--lavender-dim);border-radius:4px;}
+
+/* DEVOCIONAL */
+.devo-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.2rem;margin-bottom:1rem;}
+.devo-card-title{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-style:italic;color:var(--lavender-light);margin-bottom:.4rem;}
+.devo-card-date{font-size:.68rem;color:var(--white-dim);letter-spacing:.08em;margin-bottom:.8rem;}
+.devo-card-body{font-size:.85rem;color:var(--white);line-height:1.7;white-space:pre-wrap;}
+.devo-card-actions{display:flex;gap:.4rem;margin-top:.8rem;justify-content:flex-end;}
+.nav-badge{display:inline-block;background:var(--gold);color:var(--midnight);border-radius:20px;font-size:.55rem;padding:.1rem .4rem;margin-left:.3rem;font-weight:500;vertical-align:middle;}
+</style>
+</head>
+<body>
+
+<div id="loading-screen">
+  <div class="loading-title">Cargando…</div>
+  <div><span class="loading-dot"></span><span class="loading-dot"></span><span class="loading-dot"></span></div>
+</div>
+
+<div id="app" style="display:none;">
+  <header>
+    <div class="header-ornament">✦ grupo de alabanza ✦</div>
+    <h1>Voces del <span>Señor</span></h1>
+    <div class="header-line"></div>
+    <div class="sync-dot" id="sync-dot"></div>
+    <div class="profile-badge" onclick="openProfileModal()" id="profile-badge">👤 Mi perfil</div>
+  </header>
+
+  <nav>
+    <button class="active" onclick="showSection('integrantes',this)">Integrantes</button>
+    <button onclick="showSection('calendario',this)">Calendario</button>
+    <button onclick="showSection('canciones',this)">Canciones</button>
+    <button onclick="showSection('devocional',this)" id="nav-devocional">Devocional</button>
+  </nav>
+
+  <div class="install-banner" id="install-banner" style="display:none;">
+    📲 Instalá la app para recibir recordatorios
+    <button class="btn btn-gold btn-sm" style="margin-left:auto;" onclick="installApp()">Instalar</button>
+  </div>
+
+  <div class="section active" id="section-integrantes">
+    <div class="section-title">Integrantes</div>
+    <div id="members-list"></div>
+    <button class="add-btn" onclick="requirePin(()=>openMemberModal())">+ Agregar integrante</button>
+  </div>
+
+  <div class="section" id="section-calendario">
+    <div class="section-title">Calendario</div>
+    <div class="month-filter" id="month-filter"></div>
+    <div id="calendar-list"></div>
+    <button class="add-btn" onclick="requirePin(()=>openEventModal())">+ Agregar evento</button>
+  </div>
+
+  <div class="section" id="section-canciones">
+    <div class="section-title">Repertorio</div>
+    <div id="songs-list"></div>
+    <button class="add-btn" onclick="requirePin(()=>openSongModal())">+ Agregar canción</button>
+  </div>
+
+  <div class="section" id="section-devocional">
+    <div class="section-title">Devocional</div>
+    <div id="devo-list"></div>
+    <button class="add-btn" onclick="requirePin(()=>openDevoModal())">+ Nueva entrada</button>
+  </div>
+</div>
+
+<!-- PIN -->
+<div id="pin-overlay" class="pin-overlay" style="display:none;">
+  <div class="pin-box">
+    <div class="pin-icon">🔒</div>
+    <div class="pin-title">Acceso de edición</div>
+    <div class="pin-sub">Ingresá la clave del grupo</div>
+    <input type="password" class="pin-input" id="pin-input" maxlength="6" placeholder="••••" onkeyup="if(event.key==='Enter')checkPin()">
+    <div class="pin-error" id="pin-error"></div>
+    <button class="btn btn-primary" style="width:100%" onclick="checkPin()">Entrar</button>
+    <br><br>
+    <button class="btn btn-ghost" style="width:100%;font-size:.72rem;" onclick="closePinOverlay()">Cancelar</button>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div id="profile-modal" class="modal-overlay" style="display:none;">
+  <div class="modal">
+    <div class="modal-title">¿Quién sos?</div>
+    <p style="font-size:.8rem;color:var(--white-dim);margin-bottom:1rem;">Seleccioná tu nombre para recibir recordatorios.</p>
+    <div class="profile-grid" id="profile-grid"></div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeProfileModal()">Cancelar</button></div>
+  </div>
+</div>
+
+<!-- MEMBER MODAL -->
+<div id="member-modal" class="modal-overlay" style="display:none;">
+  <div class="modal">
+    <div class="modal-title" id="member-modal-title">Nueva integrante</div>
+    <div class="form-group"><label class="form-label">Nombre</label><input type="text" class="form-input" id="member-name" placeholder="Nombre completo"></div>
+    <div class="form-group"><label class="form-label">Rol</label><input type="text" class="form-input" id="member-role" placeholder="Ej: Voz principal, Guitarra…"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeMemberModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveMember()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- EVENT MODAL -->
+<div id="event-modal" class="modal-overlay" style="display:none;">
+  <div class="modal">
+    <div class="modal-title" id="event-modal-title">Nuevo evento</div>
+    <div class="form-group"><label class="form-label">Tipo</label>
+      <select class="form-select" id="event-type">
+        <option value="domingo">Domingo</option>
+        <option value="semana">Entre semana</option>
+        <option value="especial">Fecha especial</option>
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">Fecha</label><input type="date" class="form-input" id="event-date"></div>
+    <div class="form-group"><label class="form-label">Horario</label><input type="time" class="form-input" id="event-time"></div>
+    <div class="form-group"><label class="form-label">Lugar — será el título del evento</label><input type="text" class="form-input" id="event-place" placeholder="Ej: Salón principal…"></div>
+    <div class="form-group"><label class="form-label">Nota (opcional)</label><input type="text" class="form-input" id="event-note" placeholder="Ej: Llevar instrumento extra"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeEventModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveEvent()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- EVENT DETAIL MODAL -->
+<div id="event-detail-modal" class="modal-overlay" style="display:none;">
+  <div class="modal">
+    <div class="modal-title" id="ed-title"></div>
+    <p style="font-size:.75rem;color:var(--white-dim);margin-bottom:1.2rem;" id="ed-meta"></p>
+    <div style="margin-bottom:1.2rem;">
+      <div style="font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--white-dim);margin-bottom:.6rem;">Participantes</div>
+      <div id="ed-participants" style="display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.8rem;min-height:1.5rem;"></div>
+      <button class="btn btn-gold" id="ed-join-btn" onclick="joinEvent()" style="width:100%;">🙋 Yo estoy</button>
+    </div>
+    <div style="margin-bottom:1rem;">
+      <div style="font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--white-dim);margin-bottom:.6rem;">Lista de canciones</div>
+      <div id="ed-songs-list" style="margin-bottom:.6rem;"></div>
+      <div style="display:flex;gap:.4rem;">
+        <input type="text" class="form-input" id="ed-song-input" placeholder="Nombre de la canción…" style="flex:1;" onkeyup="if(event.key==='Enter')addEventSong()">
+        <button class="btn btn-primary btn-sm" onclick="addEventSong()">+</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="document.getElementById('event-detail-modal').style.display='none'">Cerrar</button>
+      <button class="btn btn-ghost btn-sm" id="ed-edit-btn">✏️ Editar</button>
+      <button class="btn btn-danger btn-sm" id="ed-delete-btn">✕ Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- SONG MODAL -->
+<div id="song-modal" class="modal-overlay" style="display:none;">
+  <div class="modal">
+    <div class="modal-title" id="song-modal-title">Nueva canción</div>
+    <div class="form-group"><label class="form-label">Nombre</label><input type="text" class="form-input" id="song-name" placeholder="Título"></div>
+    <div class="form-group"><label class="form-label">Artista / Ministerio</label><input type="text" class="form-input" id="song-artist" placeholder="Ej: Marcos Witt, Hillsong…"></div>
+    <div class="form-group"><label class="form-label">Link YouTube</label><input type="url" class="form-input" id="song-yt" placeholder="https://youtube.com/..."></div>
+    <div class="form-group"><label class="form-label">Link acordes</label><input type="url" class="form-input" id="song-acordes" placeholder="https://lacuerda.com/..."></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeSongModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveSong()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- SONG DETAIL -->
+<div id="song-detail-modal" class="modal-overlay" style="display:none;">
+  <div class="modal">
+    <div class="modal-title" id="sd-name"></div>
+    <p style="font-size:.8rem;color:var(--lavender);margin-bottom:1.2rem;" id="sd-artist"></p>
+    <div style="display:flex;flex-direction:column;gap:.6rem;">
+      <a id="sd-yt" href="#" target="_blank" class="btn btn-ghost" style="justify-content:center;">▶ Ver en YouTube</a>
+      <a id="sd-acordes" href="#" target="_blank" class="btn btn-ghost" style="justify-content:center;">🎸 Ver acordes</a>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="document.getElementById('song-detail-modal').style.display='none'">Cerrar</button>
+      <button class="btn btn-ghost btn-sm" id="sd-edit-btn">Editar</button>
+      <button class="btn btn-danger btn-sm" id="sd-delete-btn">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- DEVO MODAL -->
+<div id="devo-modal" class="modal-overlay" style="display:none;">
+  <div class="modal">
+    <div class="modal-title" id="devo-modal-title">Nuevo devocional</div>
+    <div class="form-group"><label class="form-label">Título</label><input type="text" class="form-input" id="devo-title" placeholder="Ej: La fe que mueve montañas"></div>
+    <div class="form-group"><label class="form-label">Texto</label><textarea class="form-input" id="devo-body" rows="8" placeholder="Escribí el devocional acá…" style="resize:vertical;"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeDevoModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveDevo()">Publicar</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+import {
+  getFirestore, collection, doc,
+  onSnapshot, addDoc, setDoc, deleteDoc,
+  query, orderBy, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+// ═══════════════════════════════════════════
+//  CONFIGURACIÓN — cambiá el PIN acá abajo
+const PIN = '1234';
+// ═══════════════════════════════════════════
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA4NMNDo1cjYGlSACm2y6jxKJyvEMIShaU",
+  authDomain: "alabanza-grupo.firebaseapp.com",
+  projectId: "alabanza-grupo",
+  storageBucket: "alabanza-grupo.firebasestorage.app",
+  messagingSenderId: "772033447886",
+  appId: "1:772033447886:web:352c474de5f08d56ce0d9f"
+};
+
+const fbApp = initializeApp(firebaseConfig);
+const db = getFirestore(fbApp);
+
+let members=[], events=[], songs=[];
+let myProfile = localStorage.getItem('myProfile') || null;
+let pinUnlocked=false, pendingAction=null;
+let editingMemberId=null, editingEventId=null, editingSongId=null;
+let activeMonth=null, deferredInstall=null;
+
+const MONTHS=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const DAYS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+
+// ── LOADING ──────────────────────────────────
+let loaded=0;
+function tryShow(){
+  loaded++;
+  if(loaded>=3){
+    document.getElementById('loading-screen').style.display='none';
+    document.getElementById('app').style.display='block';
+    updateProfileBadge();
+    checkAndNotify();
+  }
+}
+
+onSnapshot(query(collection(db,'members'),orderBy('createdAt')), snap=>{
+  members=snap.docs.map(d=>({id:d.id,...d.data()}));
+  renderMembers(); tryShow();
+}, ()=>tryShow());
+
+onSnapshot(query(collection(db,'events'),orderBy('date')), snap=>{
+  events=snap.docs.map(d=>({id:d.id,...d.data()}));
+  renderCalendar(); tryShow();
+  // Refrescar detalle si está abierto
+  if(currentEventId&&document.getElementById('event-detail-modal').style.display!=='none'){
+    openEventDetail(currentEventId);
+  }
+}, ()=>tryShow());
+
+onSnapshot(query(collection(db,'songs'),orderBy('createdAt')), snap=>{
+  songs=snap.docs.map(d=>({id:d.id,...d.data()}));
+  renderSongs(); tryShow();
+}, ()=>tryShow());
+
+// ── ONLINE/OFFLINE ───────────────────────────
+window.addEventListener('online', ()=>document.getElementById('sync-dot').classList.remove('offline'));
+window.addEventListener('offline',()=>document.getElementById('sync-dot').classList.add('offline'));
+
+// ── PWA ──────────────────────────────────────
+window.addEventListener('beforeinstallprompt', e=>{
+  e.preventDefault(); deferredInstall=e;
+  document.getElementById('install-banner').style.display='flex';
+});
+window.installApp=()=>{
+  if(!deferredInstall)return;
+  deferredInstall.prompt();
+  deferredInstall.userChoice.then(()=>{
+    deferredInstall=null;
+    document.getElementById('install-banner').style.display='none';
+  });
+};
+
+// Manifest
+const mBlob=new Blob([JSON.stringify({name:'Grupo de Alabanza',short_name:'Alabanza',start_url:'./',display:'standalone',background_color:'#0a0e1a',theme_color:'#0d1117',icons:[{src:"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230a0e1a'/><text y='.9em' font-size='80' x='10'>🎵</text></svg>",sizes:'192x192',type:'image/svg+xml'}]})],{type:'application/json'});
+const mLink=document.createElement('link'); mLink.rel='manifest'; mLink.href=URL.createObjectURL(mBlob); document.head.appendChild(mLink);
+
+// ── NAV ──────────────────────────────────────
+window.showSection=(id,btn)=>{
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('section-'+id).classList.add('active');
+  btn.classList.add('active');
+};
+
+// ── PIN ──────────────────────────────────────
+window.requirePin=action=>{
+  if(pinUnlocked){action();return;}
+  pendingAction=action;
+  document.getElementById('pin-overlay').style.display='flex';
+  document.getElementById('pin-input').value='';
+  document.getElementById('pin-error').textContent='';
+  setTimeout(()=>document.getElementById('pin-input').focus(),100);
+};
+window.checkPin=()=>{
+  const v=document.getElementById('pin-input').value;
+  if(v===PIN){
+    pinUnlocked=true;
+    document.getElementById('pin-overlay').style.display='none';
+    if(pendingAction){pendingAction();pendingAction=null;}
+    setTimeout(()=>{pinUnlocked=false;},600000);
+  } else {
+    document.getElementById('pin-error').textContent='Clave incorrecta';
+    document.getElementById('pin-input').value='';
+  }
+};
+window.closePinOverlay=()=>{document.getElementById('pin-overlay').style.display='none';pendingAction=null;};
+
+// ── PROFILE ──────────────────────────────────
+window.openProfileModal=()=>{
+  const g=document.getElementById('profile-grid');
+  g.innerHTML=members.length===0
+    ?'<p style="color:var(--white-dim);font-size:.8rem;grid-column:1/-1">Primero agregá integrantes.</p>'
+    :members.map(m=>`<div class="profile-option ${myProfile===m.id?'selected':''}" onclick="selectProfile('${m.id}','${esc(m.name)}')">`+
+      `<div style="font-size:1.2rem;margin-bottom:.3rem">${ini(m.name)}</div><div>${esc(m.name)}</div></div>`).join('');
+  document.getElementById('profile-modal').style.display='flex';
+};
+window.closeProfileModal=()=>{document.getElementById('profile-modal').style.display='none';};
+window.selectProfile=(id,name)=>{
+  myProfile=id; localStorage.setItem('myProfile',id);
+  updateProfileBadge(); closeProfileModal();
+  if('Notification'in window&&Notification.permission==='default')Notification.requestPermission();
+  showBanner('✓ Perfil guardado como '+name);
+};
+function updateProfileBadge(){
+  if(myProfile){const m=members.find(x=>x.id===myProfile);if(m)document.getElementById('profile-badge').textContent='👤 '+m.name;}
+}
+
+// ── MEMBERS ──────────────────────────────────
+function renderMembers(){
+  const l=document.getElementById('members-list'); if(!l)return;
+  if(!members.length){l.innerHTML='<div class="empty-state"><div class="empty-icon">🎵</div><div class="empty-text">No hay integrantes aún</div></div>';return;}
+  l.innerHTML=members.map(m=>`<div class="card"><div class="member-card">
+    <div class="member-avatar">${ini(m.name)}</div>
+    <div class="member-info"><div class="member-name">${esc(m.name)}</div><div class="member-role">${esc(m.role||'—')}</div></div>
+    <div class="member-actions">
+      <button class="btn btn-ghost btn-sm" onclick="requirePin(()=>openMemberModal('${m.id}'))">✏️</button>
+      <button class="btn btn-danger btn-sm" onclick="requirePin(()=>deleteMember('${m.id}'))">✕</button>
+    </div></div></div>`).join('');
+}
+window.openMemberModal=id=>{
+  editingMemberId=id||null;
+  document.getElementById('member-modal-title').textContent=id?'Editar integrante':'Nueva integrante';
+  const m=id&&members.find(x=>x.id===id);
+  document.getElementById('member-name').value=m?m.name:'';
+  document.getElementById('member-role').value=m?m.role||'':'';
+  document.getElementById('member-modal').style.display='flex';
+};
+window.closeMemberModal=()=>{document.getElementById('member-modal').style.display='none';};
+window.saveMember=async()=>{
+  const name=document.getElementById('member-name').value.trim();
+  const role=document.getElementById('member-role').value.trim();
+  if(!name)return;
+  if(editingMemberId){
+    await setDoc(doc(db,'members',editingMemberId),{name,role,updatedAt:serverTimestamp()},{merge:true});
+  } else {
+    await addDoc(collection(db,'members'),{name,role,createdAt:serverTimestamp()});
+  }
+  closeMemberModal();
+};
+window.deleteMember=async id=>{
+  if(!confirm('¿Eliminar esta integrante?'))return;
+  await deleteDoc(doc(db,'members',id));
+};
+
+// ── CALENDAR ─────────────────────────────────
+function renderCalendar(){
+  const filter=document.getElementById('month-filter');
+  const list=document.getElementById('calendar-list');
+  if(!filter||!list)return;
+  const months=[...new Set(events.map(e=>e.date?.slice(0,7)))].filter(Boolean).sort();
+  if(!activeMonth&&months.length)activeMonth=months[0];
+  if(activeMonth&&!months.includes(activeMonth)&&months.length)activeMonth=months[0];
+  filter.innerHTML=months.map(m=>{
+    const[y,mo]=m.split('-');
+    return`<div class="month-pill ${m===activeMonth?'active':''}" onclick="setMonth('${m}')">${MONTHS[parseInt(mo)-1]} ${y}</div>`;
+  }).join('');
+  const fil=events.filter(e=>!activeMonth||e.date?.startsWith(activeMonth)).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  if(!fil.length){list.innerHTML='<div class="empty-state"><div class="empty-icon">📅</div><div class="empty-text">No hay eventos para este período</div></div>';return;}
+  list.innerHTML=fil.map(ev=>{
+    const d=new Date((ev.date||'')+'T12:00:00');
+    const participants=ev.participants||[];
+    const count=participants.length;
+    const isMeIn=myProfile&&participants.includes(myProfile);
+    return`<div class="card" style="${isMeIn?'border-color:rgba(201,168,76,.4);':''}margin-bottom:.6rem;cursor:pointer;" onclick="openEventDetail('${ev.id}')">
+      <div class="event-card">
+        <div class="event-date"><div class="event-day-num">${d.getDate()}</div><div class="event-day-name">${DAYS[d.getDay()]}</div></div>
+        <div class="event-divider"></div>
+        <div class="event-info">
+          <span class="event-type-tag tag-${ev.type}">${ev.type==='domingo'?'Domingo':ev.type==='semana'?'Entre semana':'⭐ Especial'}</span>
+          <div class="event-person" style="font-weight:500;">${esc(ev.place||'Sin título')}</div>
+          <div class="event-meta">${ev.time||''} ${ev.note?'· '+esc(ev.note):''} ${count?'· 🙋 '+count+' participante'+(count>1?'s':''):''}${isMeIn?' <span style="color:var(--gold)">✓ vos</span>':''}</div>
+        </div>
+        <div style="font-size:.7rem;color:var(--white-dim);">›</div>
+      </div></div>`;
+  }).join('');
+}
+window.setMonth=m=>{activeMonth=m;renderCalendar();};
+window.openEventModal=id=>{
+  editingEventId=id||null;
+  document.getElementById('event-modal-title').textContent=id?'Editar evento':'Nuevo evento';
+  const ev=id&&events.find(x=>x.id===id);
+  document.getElementById('event-type').value=ev?ev.type:'domingo';
+  document.getElementById('event-date').value=ev?ev.date:'';
+  document.getElementById('event-time').value=ev?ev.time||'':'';
+  document.getElementById('event-place').value=ev?ev.place||'':'';
+  document.getElementById('event-note').value=ev?ev.note||'':'';
+  document.getElementById('event-modal').style.display='flex';
+};
+window.closeEventModal=()=>{document.getElementById('event-modal').style.display='none';};
+window.saveEvent=async()=>{
+  const date=document.getElementById('event-date').value; if(!date)return;
+  const ev={
+    type:document.getElementById('event-type').value,
+    date,
+    time:document.getElementById('event-time').value,
+    place:document.getElementById('event-place').value.trim(),
+    note:document.getElementById('event-note').value.trim(),
+    updatedAt:serverTimestamp()
+  };
+  if(editingEventId){
+    await setDoc(doc(db,'events',editingEventId),ev,{merge:true});
+  } else {
+    ev.createdAt=serverTimestamp();
+    ev.participants=[];
+    ev.eventSongs=[];
+    await addDoc(collection(db,'events'),ev);
+  }
+  activeMonth=date.slice(0,7);
+  closeEventModal();
+};
+window.deleteEvent=async id=>{
+  if(!confirm('¿Eliminar este evento?'))return;
+  await deleteDoc(doc(db,'events',id));
+};
+
+// ── SONGS ────────────────────────────────────
+function renderSongs(){
+  const l=document.getElementById('songs-list'); if(!l)return;
+  if(!songs.length){l.innerHTML='<div class="empty-state"><div class="empty-icon">🎶</div><div class="empty-text">No hay canciones aún</div></div>';return;}
+  l.innerHTML=songs.map(s=>`<div class="song-btn" onclick="openSongDetail('${s.id}')">
+    <div class="song-icon">♪</div>
+    <div style="flex:1"><div class="song-name">${esc(s.name)}</div><div class="song-artist">${esc(s.artist||'')}</div></div>
+    <div style="font-size:.7rem;color:var(--white-dim);">›</div>
+  </div>`).join('');
+}
+window.openSongModal=id=>{
+  editingSongId=id||null;
+  document.getElementById('song-modal-title').textContent=id?'Editar canción':'Nueva canción';
+  const s=id&&songs.find(x=>x.id===id);
+  document.getElementById('song-name').value=s?s.name:'';
+  document.getElementById('song-artist').value=s?s.artist||'':'';
+  document.getElementById('song-yt').value=s?s.yt||'':'';
+  document.getElementById('song-acordes').value=s?s.acordes||'':'';
+  document.getElementById('song-modal').style.display='flex';
+};
+window.closeSongModal=()=>{document.getElementById('song-modal').style.display='none';};
+window.saveSong=async()=>{
+  const name=document.getElementById('song-name').value.trim(); if(!name)return;
+  const s={name,artist:document.getElementById('song-artist').value.trim(),yt:document.getElementById('song-yt').value.trim(),acordes:document.getElementById('song-acordes').value.trim(),updatedAt:serverTimestamp()};
+  if(editingSongId){await setDoc(doc(db,'songs',editingSongId),s,{merge:true});}
+  else{s.createdAt=serverTimestamp();await addDoc(collection(db,'songs'),s);}
+  closeSongModal();
+};
+window.openSongDetail=id=>{
+  const s=songs.find(x=>x.id===id);
+  document.getElementById('sd-name').textContent=s.name;
+  document.getElementById('sd-artist').textContent=s.artist||'';
+  const yt=document.getElementById('sd-yt'),ac=document.getElementById('sd-acordes');
+  if(s.yt){yt.href=s.yt;yt.style.display='';}else{yt.style.display='none';}
+  if(s.acordes){ac.href=s.acordes;ac.style.display='';}else{ac.style.display='none';}
+  document.getElementById('sd-delete-btn').onclick=()=>requirePin(()=>{deleteSong(id);document.getElementById('song-detail-modal').style.display='none';});
+  document.getElementById('sd-edit-btn').onclick=()=>requirePin(()=>{document.getElementById('song-detail-modal').style.display='none';openSongModal(id);});
+  document.getElementById('song-detail-modal').style.display='flex';
+};
+window.deleteSong=async id=>{
+  if(!confirm('¿Eliminar esta canción?'))return;
+  await deleteDoc(doc(db,'songs',id));
+};
+
+// ── NOTIFICATIONS ────────────────────────────
+function checkAndNotify(){
+  if(!myProfile)return;
+  const t=new Date(); t.setDate(t.getDate()+1);
+  const tStr=t.toISOString().split('T')[0];
+  events.forEach(ev=>{
+    if(ev.date===tStr&&ev.member===myProfile)
+      showLocalNotif('🎵 Recordatorio de alabanza',`Mañana te toca cantar${ev.time?' a las '+ev.time:''}${ev.place?' en '+ev.place:''}!`);
+  });
+}
+function showLocalNotif(title,body){
+  if('Notification'in window&&Notification.permission==='granted')new Notification(title,{body});
+}
+
+// ── UTILS ────────────────────────────────────
+function ini(n){return(n||'').split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase();}
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+window.showBanner=msg=>{
+  const b=document.createElement('div');b.className='notif-banner';b.textContent=msg;
+  document.body.appendChild(b);setTimeout(()=>b.remove(),3000);
+};
+
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',e=>{if(e.target===o)o.style.display='none';});
+});
+
+// ── EVENT DETAIL ─────────────────────────────
+let currentEventId=null;
+
+window.openEventDetail=id=>{
+  currentEventId=id;
+  const ev=events.find(x=>x.id===id);
+  if(!ev)return;
+  document.getElementById('ed-title').textContent=ev.place||'Sin título';
+  const d=new Date((ev.date||'')+'T12:00:00');
+  const tipo=ev.type==='domingo'?'Domingo':ev.type==='semana'?'Entre semana':'Fecha especial';
+  document.getElementById('ed-meta').textContent=tipo+' · '+d.toLocaleDateString('es-AR',{day:'numeric',month:'long'})+' '+d.getFullYear()+(ev.time?' · '+ev.time:'')+(ev.note?' · '+ev.note:'');
+
+  // Participantes
+  const participants=ev.participants||[];
+  const pEl=document.getElementById('ed-participants');
+  pEl.innerHTML=participants.map(pid=>{
+    const m=members.find(x=>x.id===pid);
+    const name=m?m.name:pid;
+    return`<span style="background:rgba(184,169,217,.12);border:1px solid rgba(184,169,217,.2);border-radius:20px;padding:.2rem .7rem;font-size:.75rem;color:var(--lavender-light);">${esc(name)}</span>`;
+  }).join('');
+  if(!pEl.innerHTML)pEl.innerHTML='<span style="font-size:.78rem;color:var(--white-dim);">Ninguna todavía</span>';
+
+  // Botón yo estoy
+  const joinBtn=document.getElementById('ed-join-btn');
+  if(!myProfile){
+    joinBtn.textContent='Seleccioná tu perfil primero';
+    joinBtn.disabled=true;
+    joinBtn.style.opacity='.5';
+  } else if(participants.includes(myProfile)){
+    joinBtn.textContent='✓ Ya estás anotada';
+    joinBtn.disabled=true;
+    joinBtn.style.opacity='.6';
+  } else {
+    joinBtn.innerHTML='🙋 Yo estoy';
+    joinBtn.disabled=false;
+    joinBtn.style.opacity='1';
+  }
+
+  // Canciones del evento
+  renderEventSongs(ev.eventSongs||[]);
+
+  // Botones editar/eliminar
+  document.getElementById('ed-edit-btn').onclick=()=>{
+    document.getElementById('event-detail-modal').style.display='none';
+    requirePin(()=>openEventModal(id));
+  };
+  document.getElementById('ed-delete-btn').onclick=()=>requirePin(()=>{
+    deleteEvent(id);
+    document.getElementById('event-detail-modal').style.display='none';
+  });
+
+  document.getElementById('ed-song-input').value='';
+  document.getElementById('event-detail-modal').style.display='flex';
+};
+
+function renderEventSongs(songsList){
+  const el=document.getElementById('ed-songs-list');
+  if(!el)return;
+  if(!songsList.length){el.innerHTML='<div style="font-size:.78rem;color:var(--white-dim);">Ninguna todavía</div>';return;}
+  el.innerHTML=songsList.map((s,i)=>`
+    <div style="display:flex;align-items:center;gap:.5rem;padding:.4rem 0;border-bottom:1px solid var(--border);">
+      <span style="font-size:.82rem;flex:1;color:var(--white);">${esc(s)}</span>
+      <button class="btn btn-danger btn-sm" onclick="removeEventSong(${i})" style="padding:.2rem .5rem;">✕</button>
+    </div>`).join('');
+}
+
+window.joinEvent=async()=>{
+  if(!myProfile||!currentEventId)return;
+  const ev=events.find(x=>x.id===currentEventId);
+  if(!ev)return;
+  const participants=[...(ev.participants||[])];
+  if(participants.includes(myProfile))return;
+  participants.push(myProfile);
+  await setDoc(doc(db,'events',currentEventId),{participants,updatedAt:serverTimestamp()},{merge:true});
+  showBanner('✓ Quedaste anotada');
+};
+
+window.addEventSong=async()=>{
+  if(!currentEventId)return;
+  const input=document.getElementById('ed-song-input');
+  const name=input.value.trim(); if(!name)return;
+  const ev=events.find(x=>x.id===currentEventId);
+  const songs=[...(ev.eventSongs||[]),name];
+  await setDoc(doc(db,'events',currentEventId),{eventSongs:songs,updatedAt:serverTimestamp()},{merge:true});
+  input.value='';
+};
+
+window.removeEventSong=async(index)=>{
+  if(!currentEventId)return;
+  const ev=events.find(x=>x.id===currentEventId);
+  const songs=[...(ev.eventSongs||[])];
+  songs.splice(index,1);
+  await setDoc(doc(db,'events',currentEventId),{eventSongs:songs,updatedAt:serverTimestamp()},{merge:true});
+};
+
+// ── DEVOCIONAL ───────────────────────────────
+let devos=[], editingDevoId=null;
+let lastSeenDevo=localStorage.getItem('lastSeenDevo')||'';
+
+onSnapshot(query(collection(db,'devocionales'),orderBy('createdAt','desc')), snap=>{
+  devos=snap.docs.map(d=>({id:d.id,...d.data()}));
+  renderDevos();
+  updateDevoBadge();
+});
+
+function renderDevos(){
+  const l=document.getElementById('devo-list'); if(!l)return;
+  if(!devos.length){l.innerHTML='<div class="empty-state"><div class="empty-icon">📖</div><div class="empty-text">No hay devocionales aún</div></div>';return;}
+  l.innerHTML=devos.map(d=>{
+    const fecha=d.createdAt?.toDate?d.createdAt.toDate().toLocaleDateString('es-AR',{day:'numeric',month:'long',year:'numeric'}):'';
+    return`<div class="devo-card">
+      <div class="devo-card-title">${esc(d.title)}</div>
+      <div class="devo-card-date">${fecha}</div>
+      <div class="devo-card-body">${esc(d.body)}</div>
+      <div class="devo-card-actions">
+        <button class="btn btn-ghost btn-sm" onclick="requirePin(()=>openDevoModal('${d.id}'))">✏️</button>
+        <button class="btn btn-danger btn-sm" onclick="requirePin(()=>deleteDevo('${d.id}'))">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateDevoBadge(){
+  const btn=document.getElementById('nav-devocional'); if(!btn)return;
+  const newest=devos[0]?.id||'';
+  if(newest&&newest!==lastSeenDevo){
+    if(!btn.querySelector('.nav-badge'))btn.innerHTML='Devocional<span class="nav-badge">nuevo</span>';
+  } else {
+    btn.textContent='Devocional';
+  }
+}
+
+window.openDevoModal=id=>{
+  editingDevoId=id||null;
+  document.getElementById('devo-modal-title').textContent=id?'Editar devocional':'Nuevo devocional';
+  const d=id&&devos.find(x=>x.id===id);
+  document.getElementById('devo-title').value=d?d.title:'';
+  document.getElementById('devo-body').value=d?d.body:'';
+  document.getElementById('devo-modal').style.display='flex';
+};
+window.closeDevoModal=()=>{document.getElementById('devo-modal').style.display='none';};
+window.saveDevo=async()=>{
+  const title=document.getElementById('devo-title').value.trim();
+  const body=document.getElementById('devo-body').value.trim();
+  if(!title||!body)return;
+  if(editingDevoId){
+    await setDoc(doc(db,'devocionales',editingDevoId),{title,body,updatedAt:serverTimestamp()},{merge:true});
+  } else {
+    await addDoc(collection(db,'devocionales'),{title,body,createdAt:serverTimestamp()});
+  }
+  closeDevoModal();
+};
+window.deleteDevo=async id=>{
+  if(!confirm('¿Eliminar este devocional?'))return;
+  await deleteDoc(doc(db,'devocionales',id));
+};
+
+// Marcar como visto al entrar a la sección
+const _origShowSection=window.showSection;
+window.showSection=(id,btn)=>{
+  _origShowSection(id,btn);
+  if(id==='devocional'&&devos.length){
+    lastSeenDevo=devos[0].id;
+    localStorage.setItem('lastSeenDevo',lastSeenDevo);
+    if(btn)btn.textContent='Devocional';
+  }
+};
+
+setInterval(checkAndNotify,3600000);
+</script>
+</body>
+</html>
